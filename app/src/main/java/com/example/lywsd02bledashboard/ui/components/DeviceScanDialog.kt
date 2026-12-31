@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lywsd02bledashboard.R
 import com.example.lywsd02bledashboard.model.ScannedDeviceInfo
+import com.example.lywsd02bledashboard.model.isMissingDeviceName
 import com.example.lywsd02bledashboard.theme.BorderLine
 import com.example.lywsd02bledashboard.theme.BorderLineStrong
 import com.example.lywsd02bledashboard.theme.CyanAccent
@@ -290,13 +291,16 @@ private fun DeviceItemRow(
             )
             Spacer(modifier = Modifier.width(10.dp))
             Column(modifier = Modifier.weight(1f)) {
+                val unknownName = stringResource(R.string.scan_device_unknown)
+                val title = if (dev.displayName.isMissingDeviceName()) unknownName else dev.displayName
+                val rawName = if (dev.name.isMissingDeviceName()) unknownName else dev.name
                 Text(
-                    text = dev.displayName,
+                    text = title,
                     fontSize = 14.sp,
                     fontWeight = if (isLywsd02) FontWeight.Bold else FontWeight.SemiBold,
                     color = if (isLywsd02) TealPrimary else InkPrimary
                 )
-                val subText = if (!dev.alias.isNullOrBlank()) "${dev.name} · ${dev.address}" else dev.address
+                val subText = if (!dev.alias.isNullOrBlank()) "$rawName · ${dev.address}" else dev.address
                 Text(
                     text = subText,
                     fontSize = 11.sp,
