@@ -26,6 +26,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +41,9 @@ import com.example.lywsd02bledashboard.theme.StatusRed
 import com.example.lywsd02bledashboard.theme.SurfaceSoft
 import com.example.lywsd02bledashboard.theme.SurfaceWhite
 import com.example.lywsd02bledashboard.theme.TealPrimary
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * 이전에 연결한 센서 목록 및 빠른 재연결 카드
@@ -134,7 +138,7 @@ fun KnownDevicesCard(
                             }
                             Spacer(modifier = Modifier.height(2.dp))
                             Text(
-                                text = stringResource(R.string.known_devices_item_info, device.id, device.formattedLastConnected()),
+                                text = stringResource(R.string.known_devices_item_info, device.id, formatLastConnected(device.lastConnected)),
                                 fontSize = 11.sp,
                                 color = InkMuted,
                                 fontFamily = FontFamily.Monospace
@@ -159,6 +163,27 @@ fun KnownDevicesCard(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun formatLastConnected(lastConnected: Long): String {
+    if (lastConnected == 0L) return stringResource(R.string.known_devices_never_connected)
+    val diffSeconds = (System.currentTimeMillis() - lastConnected) / 1000
+    return when {
+        diffSeconds < 60 -> stringResource(R.string.known_devices_just_now)
+        diffSeconds < 3600 -> {
+            val minutes = (diffSeconds / 60).toInt()
+            pluralStringResource(R.plurals.known_devices_minutes_ago, minutes, minutes)
+        }
+        diffSeconds < 86400 -> {
+            val hours = (diffSeconds / 3600).toInt()
+            pluralStringResource(R.plurals.known_devices_hours_ago, hours, hours)
+        }
+        else -> {
+            val sdf = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
+            sdf.format(Date(lastConnected))
         }
     }
 }

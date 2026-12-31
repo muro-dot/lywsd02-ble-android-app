@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
+import com.example.lywsd02bledashboard.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -67,7 +68,7 @@ object UpdateInstaller {
             }
 
             if (responseCode != HttpURLConnection.HTTP_OK) {
-                return@withContext Result.failure(Exception("다운로드 서버 응답 코드 오류: $responseCode"))
+                return@withContext Result.failure(Exception(context.getString(R.string.update_error_http_code, responseCode)))
             }
 
             val fileLength = connection.contentLength
@@ -110,7 +111,7 @@ object UpdateInstaller {
     fun installApk(context: Context, apkFile: File): Result<Unit> {
         return try {
             if (!apkFile.exists()) {
-                return Result.failure(Exception("설치할 APK 파일이 존재하지 않습니다."))
+                return Result.failure(Exception(context.getString(R.string.update_error_apk_missing)))
             }
 
             // Android 8.0(Oreo, API 26) 이상: 알 수 없는 앱 설치 허용 여부 체크
@@ -122,7 +123,7 @@ object UpdateInstaller {
                     }
                     context.startActivity(permissionIntent)
                     // 권한 설정 창으로 이동한 후 사용자에게 안내
-                    return Result.failure(Exception("원활한 앱 업데이트를 위해 '이 출처의 앱 설치 허용'을 활성화해주세요."))
+                    return Result.failure(Exception(context.getString(R.string.update_error_install_permission)))
                 }
             }
 

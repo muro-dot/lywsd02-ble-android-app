@@ -2,6 +2,7 @@ package com.example.lywsd02bledashboard.update
 
 import android.content.Context
 import android.os.Build
+import com.example.lywsd02bledashboard.R
 import com.example.lywsd02bledashboard.model.AppUpdateInfo
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -50,7 +51,7 @@ object UpdateChecker {
 
             val rawTagName = json.optString("tag_name", "").trim()
             val latestVersion = rawTagName.removePrefix("v").removePrefix("V")
-            val releaseTitle = json.optString("name", "새로운 버전이 출시되었습니다")
+            val releaseTitle = json.optString("name", context.getString(R.string.update_release_title_fallback))
             val releaseNotes = json.optString("body", "")
 
             // assets 배열에서 .apk 파일 다운로드 링크 추출

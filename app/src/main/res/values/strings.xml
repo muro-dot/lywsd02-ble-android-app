@@ -119,12 +119,30 @@
     <string name="history_col_time">Time</string>
     <string name="history_col_max">Max Temp/Hum</string>
     <string name="history_col_min">Min Temp/Hum</string>
+    <string name="history_status_loading">Collecting hourly history records from the sensor…</string>
+    <plurals name="history_status_loaded">
+        <item quantity="one">Successfully loaded %1$d history record.</item>
+        <item quantity="other">Successfully loaded %1$d history records.</item>
+    </plurals>
+    <string name="history_status_failed">No records could be loaded, or receiving them failed.</string>
+    <string name="history_csv_share_subject">LYWSD02 sensor temperature and humidity history</string>
+    <string name="history_csv_share_chooser">Export history CSV</string>
 
     <!-- Known Devices Card -->
     <string name="known_devices_title">Recent Devices (%1$d)</string>
     <string name="known_devices_subtitle">Tap to reconnect immediately.</string>
     <string name="known_devices_connected_tag">(Connected)</string>
     <string name="known_devices_item_info">Addr: %1$s · Last: %2$s</string>
+    <string name="known_devices_never_connected">Never connected</string>
+    <string name="known_devices_just_now">Just now</string>
+    <plurals name="known_devices_minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="known_devices_hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
     <string name="known_devices_cd_delete">Delete</string>
 
     <!-- Log Console Card -->
@@ -161,6 +179,13 @@
     <string name="update_dialog_btn_install">Install Now</string>
     <string name="update_dialog_btn_later">Later</string>
     <string name="update_dialog_btn_close">Close</string>
+    <string name="update_error_apk_url_missing">Could not find an APK download link in the release.</string>
+    <string name="update_error_download_failed">An error occurred during download.</string>
+    <string name="update_error_apk_missing">The APK file to install does not exist.</string>
+    <string name="update_error_install_failed">Failed to open the app installer.</string>
+    <string name="update_error_http_code">Download server returned an error code: %1$d</string>
+    <string name="update_error_install_permission">Please enable \'Allow installs from this source\' to update the app.</string>
+    <string name="update_release_title_fallback">A new version is available</string>
 
     <!-- Permission Handler -->
     <string name="perm_title">Bluetooth Permissions Required</string>

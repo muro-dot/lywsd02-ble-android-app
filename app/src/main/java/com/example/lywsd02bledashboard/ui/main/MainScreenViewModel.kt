@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.lywsd02bledashboard.R
 import com.example.lywsd02bledashboard.ble.BleManager
 import com.example.lywsd02bledashboard.ble.BleProtocolParser
 import com.example.lywsd02bledashboard.data.DevicePreferencesRepository
@@ -425,7 +426,7 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
             _uiState.update {
                 it.copy(
                     isHistoryLoading = true,
-                    historyStatusMessage = "센서로부터 시간별 과거 기록을 수집하고 있습니다..."
+                    historyStatusMessage = getApplication<Application>().getString(R.string.history_status_loading)
                 )
             }
             val records = bleManager.fetchHistory(_uiState.value.historyLimit)
@@ -434,9 +435,13 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
                     isHistoryLoading = false,
                     historyRecords = records,
                     historyStatusMessage = if (records.isNotEmpty()) {
-                        "최근 ${records.size}건의 기록을 성공적으로 불러왔습니다."
+                        getApplication<Application>().resources.getQuantityString(
+                            R.plurals.history_status_loaded,
+                            records.size,
+                            records.size
+                        )
                     } else {
-                        "불러올 수 있는 기록이 없거나 수신에 실패했습니다."
+                        getApplication<Application>().getString(R.string.history_status_failed)
                     }
                 )
             }
@@ -473,11 +478,11 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
                     )
                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/csv"
-                        putExtra(Intent.EXTRA_SUBJECT, "LYWSD02 센서 과거 온습도 기록")
+                        putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.history_csv_share_subject))
                         putExtra(Intent.EXTRA_STREAM, uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    context.startActivity(Intent.createChooser(shareIntent, "과거 기록 CSV 내보내기"))
+                    context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.history_csv_share_chooser)))
                     addLog(
                         messageKo = "과거 기록 CSV 내보내기 파일이 생성되었습니다: $fileName",
                         messageEn = "History CSV export file created: $fileName",
@@ -597,7 +602,7 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
         val updateInfo = _uiState.value.appUpdateInfo ?: return
         if (updateInfo.apkDownloadUrl.isBlank()) {
             _uiState.update {
-                it.copy(updateDownloadState = UpdateDownloadState.Error("릴리즈에 등록된 APK 다운로드 링크를 찾을 수 없습니다."))
+                it.copy(updateDownloadState = UpdateDownloadState.Error(getApplication<Application>().getString(R.string.update_error_apk_url_missing)))
             }
             return
         }
@@ -635,7 +640,7 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
                     installAppUpdate(file)
                 },
                 onFailure = { error ->
-                    val errorMsg = error.message ?: "다운로드 중 오류가 발생했습니다."
+                    val errorMsg = error.message ?: getApplication<Application>().getString(R.string.update_error_download_failed)
                     _uiState.update {
                         it.copy(updateDownloadState = UpdateDownloadState.Error(errorMsg))
                     }
@@ -660,14 +665,14 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
 
         if (file == null || !file.exists()) {
             _uiState.update {
-                it.copy(updateDownloadState = UpdateDownloadState.Error("설치할 APK 파일이 존재하지 않습니다."))
+                it.copy(updateDownloadState = UpdateDownloadState.Error(getApplication<Application>().getString(R.string.update_error_apk_missing)))
             }
             return
         }
 
         val installResult = UpdateInstaller.installApk(getApplication(), file)
         installResult.onFailure { error ->
-            val msg = error.message ?: "앱 설치 화면 호출에 실패했습니다."
+            val msg = error.message ?: getApplication<Application>().getString(R.string.update_error_install_failed)
             _uiState.update {
                 it.copy(updateDownloadState = UpdateDownloadState.Error(msg))
             }
