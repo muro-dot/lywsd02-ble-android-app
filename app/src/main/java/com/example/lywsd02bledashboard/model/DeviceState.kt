@@ -27,6 +27,15 @@ enum class ClockDisplayMode {
 }
 
 /**
+ * 히스토리 조회 상태. 표시 문구는 UI에서 현재 앱 언어로 결정합니다.
+ */
+sealed class HistoryLoadStatus {
+    data object Loading : HistoryLoadStatus()
+    data class Loaded(val count: Int) : HistoryLoadStatus()
+    data object Failed : HistoryLoadStatus()
+}
+
+/**
  * 대시보드 전체 UI 상태를 담는 데이터 클래스
  */
 data class DashboardUiState(
@@ -66,7 +75,7 @@ data class DashboardUiState(
     val historyRecords: List<HistoryRecord> = emptyList(),
     val historyLimit: Int = 96,
     val isHistoryLoading: Boolean = false,
-    val historyStatusMessage: String? = null,
+    val historyStatus: HistoryLoadStatus? = null,
 
     // 기기 히스토리 목록
     val knownDevices: List<KnownDevice> = emptyList(),
@@ -111,10 +120,24 @@ data class ScannedDeviceInfo(
         get() = if (!alias.isNullOrBlank()) alias else name
 
     /**
+     * 스캔에서 실제 기기명 또는 별칭이 확인되었는지 여부
+     */
+    val hasResolvedDisplayName: Boolean
+        get() = !displayName.isMissingDeviceName()
+
+    /**
      * 기기명이 'LYWSD02'를 포함하거나, 이전에 연결한 적이 있는 등록 기기인지 여부 (최상단 정렬 및 UI 강조에 사용)
      */
     val isLywsd02: Boolean
         get() = name.contains("LYWSD02", ignoreCase = true) ||
                 (alias?.contains("LYWSD02", ignoreCase = true) == true) ||
                 isKnownDevice
+}
+
+/** 이전 버전에서 이름 없는 BLE 기기에 저장된 한국어 대체 문자열 */
+const val LEGACY_UNKNOWN_DEVICE_NAME = "(알 수 없는 기기)"
+
+fun String?.isMissingDeviceName(): Boolean {
+    val value = this?.trim().orEmpty()
+    return value.isEmpty() || value == LEGACY_UNKNOWN_DEVICE_NAME
 }

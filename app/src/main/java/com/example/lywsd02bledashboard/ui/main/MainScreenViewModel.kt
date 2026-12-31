@@ -7,6 +7,7 @@ import android.content.Intent
 import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.lywsd02bledashboard.AppLocale
 import com.example.lywsd02bledashboard.R
 import com.example.lywsd02bledashboard.ble.BleManager
 import com.example.lywsd02bledashboard.ble.BleProtocolParser
@@ -14,6 +15,7 @@ import com.example.lywsd02bledashboard.data.DevicePreferencesRepository
 import com.example.lywsd02bledashboard.model.ClockDisplayMode
 import com.example.lywsd02bledashboard.model.ConnectionState
 import com.example.lywsd02bledashboard.model.DashboardUiState
+import com.example.lywsd02bledashboard.model.HistoryLoadStatus
 import com.example.lywsd02bledashboard.model.HistoryRecord
 import com.example.lywsd02bledashboard.model.LogEntry
 import com.example.lywsd02bledashboard.model.LogType
@@ -426,7 +428,7 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
             _uiState.update {
                 it.copy(
                     isHistoryLoading = true,
-                    historyStatusMessage = getApplication<Application>().getString(R.string.history_status_loading)
+                    historyStatus = HistoryLoadStatus.Loading
                 )
             }
             val records = bleManager.fetchHistory(_uiState.value.historyLimit)
@@ -434,19 +436,19 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
                 it.copy(
                     isHistoryLoading = false,
                     historyRecords = records,
-                    historyStatusMessage = if (records.isNotEmpty()) {
-                        getApplication<Application>().resources.getQuantityString(
-                            R.plurals.history_status_loaded,
-                            records.size,
-                            records.size
-                        )
+                    historyStatus = if (records.isNotEmpty()) {
+                        HistoryLoadStatus.Loaded(records.size)
                     } else {
-                        getApplication<Application>().getString(R.string.history_status_failed)
+                        HistoryLoadStatus.Failed
                     }
                 )
             }
         }
     }
+
+    private fun localizedContext(): Context = AppLocale.localizedContext(getApplication())
+
+    private fun localizedString(resId: Int): String = localizedContext().getString(resId)
 
     /**
      * 수집된 히스토리 CSV 파일로 저장 후 공유 Intent 실행
@@ -553,7 +555,7 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
                     type = LogType.INFO
                 )
             }
-            val updateInfo = UpdateChecker.checkLatestRelease(getApplication())
+            val updateInfo = UpdateChecker.checkLatestRelease(localizedContext())
             if (updateInfo != null) {
                 if (updateInfo.hasUpdate) {
                     _uiState.update {
@@ -602,7 +604,7 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
         val updateInfo = _uiState.value.appUpdateInfo ?: return
         if (updateInfo.apkDownloadUrl.isBlank()) {
             _uiState.update {
-                it.copy(updateDownloadState = UpdateDownloadState.Error(getApplication<Application>().getString(R.string.update_error_apk_url_missing)))
+                it.copy(updateDownloadState = UpdateDownloadState.Error(localizedString(R.string.update_error_apk_url_missing)))
             }
             return
         }
@@ -618,7 +620,7 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
             )
 
             val result = UpdateInstaller.downloadApk(
-                context = getApplication(),
+                context = localizedContext(),
                 downloadUrl = updateInfo.apkDownloadUrl,
                 targetFileName = updateInfo.apkFileName
             ) { progress ->
@@ -640,7 +642,7 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
                     installAppUpdate(file)
                 },
                 onFailure = { error ->
-                    val errorMsg = error.message ?: getApplication<Application>().getString(R.string.update_error_download_failed)
+                    val errorMsg = error.message ?: localizedString(R.string.update_error_download_failed)
                     _uiState.update {
                         it.copy(updateDownloadState = UpdateDownloadState.Error(errorMsg))
                     }
@@ -665,14 +667,14 @@ class MainScreenViewModel(application: Application) : AndroidViewModel(applicati
 
         if (file == null || !file.exists()) {
             _uiState.update {
-                it.copy(updateDownloadState = UpdateDownloadState.Error(getApplication<Application>().getString(R.string.update_error_apk_missing)))
+                it.copy(updateDownloadState = UpdateDownloadState.Error(localizedString(R.string.update_error_apk_missing)))
             }
             return
         }
 
-        val installResult = UpdateInstaller.installApk(getApplication(), file)
+        val installResult = UpdateInstaller.installApk(localizedContext(), file)
         installResult.onFailure { error ->
-            val msg = error.message ?: getApplication<Application>().getString(R.string.update_error_install_failed)
+            val msg = error.message ?: localizedString(R.string.update_error_install_failed)
             _uiState.update {
                 it.copy(updateDownloadState = UpdateDownloadState.Error(msg))
             }

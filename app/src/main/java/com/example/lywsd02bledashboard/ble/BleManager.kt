@@ -44,6 +44,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.util.UUID
 
 import com.example.lywsd02bledashboard.model.KnownDevice
+import com.example.lywsd02bledashboard.model.isMissingDeviceName
 
 /**
  * Xiaomi Mijia LYWSD02 센서 전용 BLE 통신 관리자.
@@ -146,15 +147,16 @@ class BleManager(
 
         val known = knownDeviceProvider?.invoke(address)
 
-        // 기기명 확인: 1) BluetoothDevice.name -> 2) ScanRecord.deviceName -> 3) 등록된 기기 원본 이름 -> 4) 이전 캐시된 이름 -> 5) 대체 문자열
-        val discoveredName = device.name?.takeIf { it.isNotBlank() }
-            ?: result.scanRecord?.deviceName?.takeIf { it.isNotBlank() }
-            ?: known?.name?.takeIf { it.isNotBlank() }
+        // 기기명 확인: 1) BluetoothDevice.name -> 2) ScanRecord.deviceName -> 3) 등록된 기기 원본 이름 -> 4) 이전 캐시된 이름
+        // 이름이 없으면 빈 문자열로 두고, UI에서 현재 언어의 대체 문구를 표시합니다.
+        val discoveredName = device.name?.takeIf { !it.isMissingDeviceName() }
+            ?: result.scanRecord?.deviceName?.takeIf { !it.isMissingDeviceName() }
+            ?: known?.name?.takeIf { !it.isMissingDeviceName() }
 
         val existing = scannedDevicesMap[address]
         val finalName = discoveredName
-            ?: existing?.name?.takeIf { it != "(알 수 없는 기기)" && it.isNotBlank() }
-            ?: "(알 수 없는 기기)"
+            ?: existing?.name?.takeIf { !it.isMissingDeviceName() }
+            ?: ""
 
         val savedAlias = aliasProvider?.invoke(address) ?: known?.alias?.takeIf { it.isNotBlank() }
         val info = ScannedDeviceInfo(
@@ -180,7 +182,7 @@ class BleManager(
     private fun updateSortedScannedDevices() {
         val sorted = scannedDevicesMap.values.sortedWith(
             compareByDescending<ScannedDeviceInfo> { it.isLywsd02 }
-                .thenByDescending { it.displayName != "(알 수 없는 기기)" }
+                .thenByDescending { it.hasResolvedDisplayName }
                 .thenByDescending { it.rssi }
         )
         _scannedDevices.value = sorted

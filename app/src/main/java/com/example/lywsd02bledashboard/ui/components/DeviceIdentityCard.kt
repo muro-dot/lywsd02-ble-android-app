@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lywsd02bledashboard.R
+import com.example.lywsd02bledashboard.model.isMissingDeviceName
 import com.example.lywsd02bledashboard.theme.BorderLineStrong
 import com.example.lywsd02bledashboard.theme.InkMuted
 import com.example.lywsd02bledashboard.theme.InkPrimary
@@ -96,9 +97,11 @@ fun DeviceIdentityCard(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {
+                        val resolvedDeviceName = deviceName?.takeUnless { it.isMissingDeviceName() }
                         val displayTitle = when {
                             !deviceAlias.isNullOrBlank() -> deviceAlias
-                            !deviceName.isNullOrBlank() -> deviceName
+                            resolvedDeviceName != null -> resolvedDeviceName
+                            isConnected -> stringResource(R.string.scan_device_unknown)
                             else -> stringResource(R.string.device_no_connected)
                         }
                         Text(

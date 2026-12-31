@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.lywsd02bledashboard.R
 import com.example.lywsd02bledashboard.model.KnownDevice
+import com.example.lywsd02bledashboard.model.isMissingDeviceName
 import com.example.lywsd02bledashboard.theme.BorderLine
 import com.example.lywsd02bledashboard.theme.InkMuted
 import com.example.lywsd02bledashboard.theme.InkPrimary
@@ -120,8 +121,15 @@ fun KnownDevicesCard(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
+                                val unknownName = stringResource(R.string.scan_device_unknown)
+                                val displayName = if (device.alias.isBlank() && device.name.isMissingDeviceName()) {
+                                    val shortId = device.id.replace(":", "").takeLast(6).uppercase()
+                                    "$unknownName · $shortId"
+                                } else {
+                                    device.displayName()
+                                }
                                 Text(
-                                    text = device.displayName(),
+                                    text = displayName,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isCurrent) TealPrimary else InkPrimary

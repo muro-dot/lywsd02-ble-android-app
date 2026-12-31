@@ -162,6 +162,7 @@
     <string name="scan_dialog_section_other">Other BLE Devices (%1$d)</string>
     <string name="scan_dialog_signal_strength">Signal Strength</string>
     <string name="scan_dialog_btn_close">Close</string>
+    <string name="scan_device_unknown">Unknown device</string>
 
     <!-- Device Rename Dialog -->
     <string name="rename_dialog_title">Edit Device Alias</string>

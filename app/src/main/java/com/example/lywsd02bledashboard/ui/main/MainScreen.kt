@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,6 +44,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lywsd02bledashboard.BuildConfig
 import com.example.lywsd02bledashboard.R
 import com.example.lywsd02bledashboard.model.ConnectionState
+import com.example.lywsd02bledashboard.model.HistoryLoadStatus
+import com.example.lywsd02bledashboard.model.isMissingDeviceName
 import com.example.lywsd02bledashboard.theme.BackgroundPaper
 import com.example.lywsd02bledashboard.theme.InkMuted
 import com.example.lywsd02bledashboard.theme.InkPrimary
@@ -148,11 +151,21 @@ fun MainScreen(
             )
 
             // 5. 과거 온습도 기록(최대 96개) 조회 및 CSV 내보내기 카드
+            val historyStatusMessage = when (val status = state.historyStatus) {
+                null -> null
+                HistoryLoadStatus.Loading -> stringResource(R.string.history_status_loading)
+                is HistoryLoadStatus.Loaded -> pluralStringResource(
+                    R.plurals.history_status_loaded,
+                    status.count,
+                    status.count
+                )
+                HistoryLoadStatus.Failed -> stringResource(R.string.history_status_failed)
+            }
             HistoryCard(
                 historyRecords = state.historyRecords,
                 historyLimit = state.historyLimit,
                 isLoading = state.isHistoryLoading,
-                statusMessage = state.historyStatusMessage,
+                statusMessage = historyStatusMessage,
                 unit = state.selectedUnit,
                 isConnected = state.connectionState == ConnectionState.CONNECTED,
                 onLimitChange = { viewModel.setHistoryLimit(it) },
@@ -165,7 +178,12 @@ fun MainScreen(
                 knownDevices = state.knownDevices,
                 currentConnectedId = state.connectedDeviceId,
                 onDeviceClick = { dev ->
-                    viewModel.connectToDevice(dev.id, dev.name)
+                    val resolvedName = if (dev.name.isMissingDeviceName()) {
+                        context.getString(R.string.scan_device_unknown)
+                    } else {
+                        dev.name
+                    }
+                    viewModel.connectToDevice(dev.id, resolvedName)
                 },
                 onDeleteDevice = { id ->
                     viewModel.removeKnownDevice(id)
@@ -349,7 +367,12 @@ fun MainScreen(
             onDismiss = { viewModel.closeScanDialog() },
             onRefreshScan = { viewModel.startScan() },
             onDeviceSelect = { dev ->
-                viewModel.connectToDevice(dev.address, dev.name)
+                val resolvedName = if (dev.name.isMissingDeviceName()) {
+                    context.getString(R.string.scan_device_unknown)
+                } else {
+                    dev.name
+                }
+                viewModel.connectToDevice(dev.address, resolvedName)
             }
         )
     }
